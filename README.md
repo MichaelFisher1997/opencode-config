@@ -42,6 +42,7 @@ My personal OpenCode AI configuration with multi-provider support, MCP servers, 
 | Server | Type | Purpose |
 |--------|------|---------|
 | **Context7** | Remote | Documentation search for any library/framework |
+| **Firecrawl** | Remote | Scrape, map, crawl and search through the private Helsinki MCP adapter |
 | **Chrome DevTools** | Local | Browser automation with Chromium |
 
 ### 🧠 Skills
@@ -144,6 +145,11 @@ opencode --model openai/gpt-5.2-codex-high "Write unit tests"
 Configure models in `opencode.jsonc`.
 
 ### MCP Servers
+
+Firecrawl connects over Tailscale on authorized devices. The API token stays
+on Helsinki. Public page scraping runs there; web searches and blocked-site
+fallback use Firecrawl Cloud. Check `/mcps` or `opencode mcp list`, then ask
+“Use Firecrawl to scrape https://example.com and report the title.”
 
 ```jsonc
 {
