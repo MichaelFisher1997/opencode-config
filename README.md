@@ -41,7 +41,6 @@ My personal OpenCode AI configuration with multi-provider support, MCP servers, 
 
 | Server | Type | Purpose |
 |--------|------|---------|
-| **Context7** | Remote | Documentation search for any library/framework |
 | **Firecrawl** | Remote | Scrape, map, crawl and search through the private Helsinki MCP adapter |
 | **Chrome DevTools** | Local | Browser automation with Chromium |
 
@@ -49,8 +48,15 @@ My personal OpenCode AI configuration with multi-provider support, MCP servers, 
 
 | Skill | Purpose |
 |-------|---------|
+| **firecrawl** | Search, scrape, map, and crawl the web with the Firecrawl CLI |
+| **firecrawl-developer-index** | Look up library docs, release notes, and public repository issues |
 | **github** | GitHub workflow best practices using `gh` CLI |
 | **kernel** | Remote browser automation using the Kernel CLI |
+
+The two Firecrawl skills are bundled from the [official Firecrawl catalog](https://github.com/firecrawl/skills/tree/62553b444434279dff0954480192c6a59fe2cddc/skills/core).
+They use the Firecrawl CLI alongside the configured MCP server. The MCP server
+does not expose developer-index search. If your installed CLI lacks `firecrawl
+developer`, use `bunx firecrawl-cli@latest developer "<question>"`.
 
 ---
 
@@ -151,19 +157,6 @@ on Helsinki. Public page scraping runs there; web searches and blocked-site
 fallback use Firecrawl Cloud. Check `/mcps` or `opencode mcp list`, then ask
 “Use Firecrawl to scrape https://example.com and report the title.”
 
-```jsonc
-{
-  "mcp": {
-    "servers": {
-      "context7": {
-        "type": "remote",
-        "url": "https://mcp.context7.com/mcp"
-      }
-    }
-  }
-}
-```
-
 ---
 
 ## 🔧 Troubleshooting
@@ -219,7 +212,6 @@ opencode mcp restart
 
 - [OpenCode V2 Docs](https://opencode.ai/v2/docs/)
 - [V1 to V2 Migration](https://opencode.ai/v2/docs/migrate-v1)
-- [Context7 MCP](https://mcp.context7.com/)
 - [Gitleaks](https://github.com/gitleaks/gitleaks)
 - [Codex Auth](https://github.com/numman-ali/opencode-openai-codex-auth)
 
