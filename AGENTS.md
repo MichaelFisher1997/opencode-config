@@ -19,7 +19,8 @@
 - Read files before editing them
 - Check existing patterns before introducing new libraries
 - Verify solutions with tests when possible
-- Use the Task tool for complex parallel work
+- For authorized parallel work, follow the host's delegation rules. Use built-in OpenCode subagents when standalone. Discover models at runtime and honor explicit model choices.
+- For PRs and CI, use native T3 tools where available; otherwise use authenticated host tooling. Keep agent comment attribution opt-in unless repository policy requires it.
 - If OpenCode behaves inconsistently after config changes, check `~/.local/share/ai.opencode.desktop/` for stale state before assuming the live config is wrong
 - Keep `snapshots` enabled in `opencode.jsonc` when you want workspace state preserved across restarts
 

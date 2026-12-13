@@ -50,8 +50,17 @@ My personal OpenCode AI configuration with multi-provider support, MCP servers, 
 |-------|---------|
 | **firecrawl** | Search, scrape, map, and crawl the web with the Firecrawl CLI |
 | **firecrawl-developer-index** | Look up library docs, release notes, and public repository issues |
-| **github** | GitHub workflow best practices using `gh` CLI |
+| [**frontend-design**](skills/frontend-design/SKILL.md) | Design and implement responsive interfaces, preserve existing design systems and verify visual and interaction states |
+| **github** | GitHub operations, comments and review replies using native T3 tools or `gh` |
+| **catch-up** | Read-only briefing on a thread, session, branch or request |
+| **modernize** | Assess stale work, then update it when requested |
+| **takeover** | Continue an existing implementation while preserving contributor credit |
+| **file-pr** | Open or update a GitHub PR or GitLab MR with problem-first wording and verification |
+| **review-loop** | Request an independent reviewer, verify findings and recheck fixes within a round limit |
+| **baby-sit** | Monitor CI and reviews, repair issues and report readiness |
 | **kernel** | Remote browser automation using the Kernel CLI |
+
+The frontend skill adapts [Anthropic's frontend-design](https://github.com/anthropics/claude-plugins-official/tree/c976f697a0dd0ea98e9836908c6954f490674239/plugins/frontend-design) for OpenCode and T3 ([Apache 2.0](skills/frontend-design/LICENSE.txt)). It loads focused references as needed, from a local layout fix to a full redesign.
 
 The two Firecrawl skills are bundled from the [official Firecrawl catalog](https://github.com/firecrawl/skills/tree/62553b444434279dff0954480192c6a59fe2cddc/skills/core).
 They use the Firecrawl CLI alongside the configured MCP server. The MCP server
@@ -59,6 +68,14 @@ does not expose developer-index search. If your installed CLI lacks `firecrawl
 developer`, use `bunx firecrawl-cli@latest developer "<question>"`.
 
 ---
+
+### Delivery
+
+`/ship` publishes and monitors until ready. `/ship review` adds independent review before publication. `/ship merge` merges after validation; `/ship merge review` enables both. Only a leading `merge` authorizes merging. For just a PR or MR, ask to **file a PR** or **open an MR**.
+
+Try “catch me up on this branch”, “modernize this MR”, “take over this thread” or “review loop this change with Sol”. Reviewer selection uses available models, without custom agent files. T3 uses event-driven PR watching; standalone OpenCode uses bounded host checks.
+
+The handoff, review and delivery workflows adapt [TStack at 1b7c50e](https://github.com/t3dotgg/tstack/tree/1b7c50ecfdd85154180fa0282a75a7f635ea451e) ([MIT license](LICENSE.tstack)).
 
 ## 📁 Structure
 
@@ -68,8 +85,7 @@ developer`, use `bunx firecrawl-cli@latest developer "<question>"`.
 ├── cli.json                # Global terminal settings and keybinds
 ├── command/                # Slash commands (V2 also supports this legacy directory)
 ├── AGENTS.md               # Agent instructions
-├── skill/
-│   └── github/            # GitHub workflow skill
+├── skills/                 # Reusable workflows and references
 ├── tool/
 ├── .github/
 │   └── workflows/
