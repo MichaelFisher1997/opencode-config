@@ -66,7 +66,6 @@ developer`, use `bunx firecrawl-cli@latest developer "<question>"`.
 ~/.config/opencode/
 ├── opencode.jsonc          # V2 server configuration
 ├── cli.json                # Global terminal settings and keybinds
-├── agents/                 # Custom agents (native V2 frontmatter)
 ├── command/                # Slash commands (V2 also supports this legacy directory)
 ├── AGENTS.md               # Agent instructions
 ├── skill/
@@ -175,7 +174,7 @@ opencode auth list
 ### Model Not Found
 
 - Verify model name in `opencode.jsonc`
-- Check plugin is loaded: `opencode models`
+- Check available models with `/models`
 - Ensure authentication is complete
 
 ### Stale Model/Provider State
@@ -188,11 +187,11 @@ Snapshots are enabled in `opencode.jsonc` with `"snapshots": true` for filesyste
 
 ### OpenCode V2
 
-This configuration uses native V2 fields: `agents`, `permissions`, `plugins`, `mcp.servers`, `update`, and `experimental.policies`. Agent variants are appended to model references with `#`.
+This configuration uses native V2 fields: `agents`, `permissions`, `mcp.servers`, `update`, and `experimental.policies`.
 
 Terminal settings live in `cli.json`, including Ctrl+Tab variant cycling and the built-in TPS display. The retained `tui.json` files are V1 settings and are ignored by V2 once `cli.json` exists.
 
-The Codex identity plugin lives in `plugins/codex-identity/` and uses `@opencode/plugin` and the V2 `model.request` hook. Install its dependency with `bun install` from that directory. Keep local `service.json` settings out of Git because they contain the background service password.
+To use ChatGPT, connect OpenAI and choose **Sign in with ChatGPT**. Keep local `service.json` settings out of Git because they contain the background service password.
 
 Global instructions live in `AGENTS.md`; V2 does not currently load the additional files listed in `instructions`. Quit and restart OpenCode after migration. If a shared V2 service is already running, use `opencode service restart` to activate updated server configuration.
 
@@ -213,7 +212,7 @@ opencode mcp restart
 - [OpenCode V2 Docs](https://opencode.ai/v2/docs/)
 - [V1 to V2 Migration](https://opencode.ai/v2/docs/migrate-v1)
 - [Gitleaks](https://github.com/gitleaks/gitleaks)
-- [Codex Auth](https://github.com/numman-ali/opencode-openai-codex-auth)
+- [ChatGPT sign-in](https://opencode.ai/docs/providers/#chatgpt)
 
 ---
 

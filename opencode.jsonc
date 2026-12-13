@@ -25,9 +25,6 @@
   "share": "manual",
   "update": "auto",
   "snapshots": true,
-  "plugins": [
-    "./plugins/codex-identity"
-  ],
   "watcher": {
     "ignore": [
       ".git",
