@@ -25,7 +25,7 @@ Read [GitHub operations](references/github.md) or [GitLab operations](references
 3. Select the target from the user's explicit instruction, otherwise the existing PR/MR target, otherwise the host's actual default branch. Never hardcode main or master. Verify the branch exists; ask if the remote, target, or scope is ambiguous. Explain any explicitly requested retargeting and reassess the entire resulting diff.
 4. Identify the source push remote separately from the target repository, especially for forks. Reuse an existing matching PR/MR. Do not reopen a closed request or create duplicates without clarifying intent.
 5. Discover CI workflows and included configuration, repository rules/required checks, review integrations, templates, and security tooling. Combine configuration with actual host activity; absence of a local bot config does not prove absence of a reviewer.
-6. Record repository/host, source and target branches, PR/MR URL, current head SHA, expected checks/reviewers, start time/deadline, and known visibility gaps. Keep this checkpoint and retry counters in conversation progress so work can resume after compaction.
+6. Record repository/host, source and target branches, PR/MR URL, current head SHA, expected checks/reviewers, any user-specified limits, and known visibility gaps. Keep this checkpoint and retry counters in conversation progress so work can resume after compaction.
 
 ## 2. Publish
 
@@ -43,7 +43,7 @@ Read [GitHub operations](references/github.md) or [GitLab operations](references
 3. Associate evidence with the current head and its relevant test-merge/merged-results pipeline. A synthetic merge SHA can differ from the source SHA; verify its association rather than discarding it or accepting an old pipeline. Recheck when the target changes affect mergeability or required validation.
 4. Classify each result as passed, pending, failed, legitimately skipped/not applicable, or not verified. Empty check lists, missing expected checks, cancelled jobs, API errors, and permission failures are not success. Inspect optional and allow-failure jobs too; explain exceptions rather than hiding them behind a green aggregate.
 5. Read failing logs and annotations. Distinguish deterministic code defects, flaky tests, infrastructure outages, configuration problems, missing secrets, and approval gates. Redact sensitive material before displaying or retaining excerpts.
-6. Fix valid in-scope defects minimally and add regression tests where appropriate. Run focused validation, then commit and push. Restart observation for the new head, retaining the overall deadline and retry counters.
+6. Fix valid in-scope defects minimally and add regression tests where appropriate. Run focused validation, then commit and push. Restart observation for the new head. A new run triggered by a fix is not a transient retry.
 7. Retry only a diagnosed transient failure, preferring the failed job over a whole pipeline. A code defect needs a fix, not repeated reruns. Repeated flakes should be investigated or reported, not silently declared healthy after one lucky run.
 8. Before declaring readiness, refresh the head, all expected check/reviewer states, discussions, security results, and mergeability. Restart observation if new activity appears. Never rely solely on a watch command's exit status.
 
@@ -69,28 +69,26 @@ If the user challenges the implementation or changes requirements, pause publica
 
 ## Limits and Persistence
 
-Use these defaults unless the user supplies other limits:
+By default, monitoring has no time limit and repairs have no cycle cap. Continue through slow CI, reviews and successive fixes until ready, genuinely blocked, or stopped by the user. Honor explicit user limits.
 
 | Limit | Default |
 | --- | --- |
-| Active monitoring budget | 60 minutes from first remote observation |
-| Repair cycles | 5 fix/commit/push cycles across the task |
 | Transient retries | 2 per logical failing job across reruns |
 | Standalone polling | 60 seconds; back off for rate limits or unchanged long-running work |
 | Standalone quiet period | 2 minutes after expected checks and known reviewers finish |
 | Automatic merge | Off |
 
-One parent owns monitoring per request. Reviewers and delegated children return findings to that parent and never start watchers. Preserve the deadline, retry counts and caller's merge/review options across pushes, compaction and resumes.
+One parent owns monitoring per request. Reviewers and delegated children return findings to that parent and never start watchers. Preserve user-specified limits, retry counts and caller's merge/review options across pushes, compaction and resumes.
 
 ### T3 Code
 
 Finish actionable fixes, branch updates and pushes first. When waiting on checks, reviews or a merge queue, checkpoint the latest SHA and outstanding gates, call `watch_pull_request` for the supported PR and end the turn. Watches persist across pushes; follow host instructions for continuing the watch. Never run a second watcher, poll, sleep or schedule a wake-up.
 
-On each event check the deadline, refresh the head, base, mergeability and relevant gates, then act or return to watching. Do not assume a conflict-free branch is up to date. Use a final fresh check instead of a timed quiet period. A watch is not a deadline timer. Call `unwatch_pull_request` before handback, including a blocking question, user pause or budget exhaustion. If the host cannot watch this request and forbids polling, report the limitation and checkpoint.
+On each event refresh the head, base, mergeability and relevant gates, then act or return to watching. Do not assume a conflict-free branch is up to date. Use a final fresh check instead of a timed quiet period. Call `unwatch_pull_request` before handback, including a blocking question, user pause or explicit user limit. If the host cannot watch this request and forbids polling, report the limitation and checkpoint.
 
 ### Standalone OpenCode
 
-Use bounded polling and tool timeouts within the remaining budget, not a single unbounded watch process. Respect Retry-After and host rate limits. The quiet period is a final recheck window, not proof that an expected reviewer finished.
+Use a timeout for each poll and resume monitoring after individual tool timeouts. Respect Retry-After and host rate limits. The quiet period is a final recheck window, not proof that an expected reviewer finished.
 
 Stop early when no progress is being made or when access, unsafe actions, approvals, substantial scope decisions, or conflicts require human input. Summarize independent fixable work before asking.
 
@@ -98,11 +96,11 @@ A skill cannot keep running after its session ends. Never claim background monit
 
 ## Completion Report
 
-Use exactly one outcome: **Ready**, **Blocked**, or **Budget exhausted**. If the request was closed/merged externally, report **Blocked: monitoring stopped**, including its actual state, rather than claiming to have completed validation.
+Use exactly one outcome: **Ready** or **Blocked**. If the request was closed/merged externally, report **Blocked: monitoring stopped**, including its actual state, rather than claiming to have completed validation.
 
 - Include PR/MR URL, source and target branches, verified head SHA, and last verification time.
 - Summarize commits/fixes, local validation, CI results, automated review dispositions, and security coverage, with evidence links.
 - Report remaining warnings, pre-existing alerts, visibility gaps, missing human approvals, draft status, and merge conflicts explicitly.
 - Ready means all applicable automated gates completed successfully, actionable automated findings were addressed, and accessible security results were evaluated. A known required security/review gate that cannot be verified blocks readiness. An unavailable non-required repository-wide security surface may be disclosed as a limitation, never called clean.
 - Required human review can remain outstanding on work that is Ready for human review; do not describe that as merge-ready. Explain legitimate skipped/non-applicable checks and any accepted optional exceptions.
-- For Blocked or Budget exhausted, include exact unresolved items, attempted fixes/retry counts, and the next action needed. State that no merge was performed and whether any real monitoring remains active.
+- For Blocked, include exact unresolved items, attempted fixes/retry counts, and the next action needed. State that no merge was performed and whether any real monitoring remains active.
