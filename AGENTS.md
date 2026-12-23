@@ -26,6 +26,12 @@
 - If OpenCode behaves inconsistently after config changes, check `~/.local/share/ai.opencode.desktop/` for stale state before assuming the live config is wrong
 - Keep `snapshots` enabled in `opencode.jsonc` when you want workspace state preserved across restarts
 
+## Cross-repository work
+
+- When a request may involve a shared service, upstream package, infrastructure or another project's configuration, load `repo-router` before choosing where to edit. Resolve ownership even when I only describe the capability.
+- For implementation requests, I want a separate top-level T3 Code thread in each external owning project. Use `t3-repo-handoff` for that work, return the thread links, and keep this checkout's changes here. Follow host launch rules. Planning, investigation and ownership questions are read-only.
+- For “refresh my repository knowledge” or a change in ownership, use `repo-knowledge-sync`. Keep the index, relationships and repo cards together in `skills/repo-router/references/` in this config repo.
+
 ## Refactoring
 - Understand the code's purpose before changing it
 - Preserve existing behavior unless explicitly asked to change it
