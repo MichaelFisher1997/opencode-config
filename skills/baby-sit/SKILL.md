@@ -5,14 +5,14 @@ description: "Baby sit or babysit a PR, MR, or the agent's work from commit and 
 
 # Baby Sit
 
-Own delivery of the intended work until it is ready for human review or merge, or report a precise blocker. Do not stop after opening the PR/MR or after the first green workflow.
+Own Git and delivery through **Ready**, or through a verified **Merged** when authorized. Do not stop after opening the PR/MR or after the first green workflow.
 
 Read [GitHub operations](references/github.md) or [GitLab operations](references/gitlab.md) for the detected host. Use git locally, native T3 PR and CI tools where supported, and authenticated host CLIs otherwise. Follow repository instructions and higher-priority permissions throughout.
 
 ## Authorization and Boundaries
 
-- A user request to baby sit authorizes committing intended work, pushing its feature branch, creating/updating its PR/MR, and relevant follow-up fixes and safe CI retries. Merely loading this skill is not authorization.
-- Do not merge, enable auto-merge, push directly to the target branch, force-push, rewrite commits, delete branches, or bypass hooks or protections without explicit authorization.
+- A user request to baby sit authorizes committing intended work, pushing its feature branch, creating/updating its PR/MR, repairing blockers and safe CI retries. Merely loading this skill is not authorization. Review-only work stays read-only.
+- Merging, enabling auto-merge, pushing directly to the target branch, force-pushing, rewriting commits and deleting branches each require explicit authorization. Never bypass hooks, protections, required reviews or repository loop guards.
 - Preserve unrelated changes, staged files, commits, and other contributors' work. Do not use blanket staging. If ownership is ambiguous, ask using the question tool before committing.
 - Do not disable tests, weaken assertions, lower coverage thresholds, suppress real security findings, or change CI policy to manufacture success.
 - Do not approve deployments, execute manual production jobs, or change credentials, permissions, or repository settings. Escalate these gates. Inspect retry side effects before rerunning jobs.
@@ -43,21 +43,21 @@ Read [GitHub operations](references/github.md) or [GitLab operations](references
 3. Associate evidence with the current head and its relevant test-merge/merged-results pipeline. A synthetic merge SHA can differ from the source SHA; verify its association rather than discarding it or accepting an old pipeline. Recheck when the target changes affect mergeability or required validation.
 4. Classify each result as passed, pending, failed, legitimately skipped/not applicable, or not verified. Empty check lists, missing expected checks, cancelled jobs, API errors, and permission failures are not success. Inspect optional and allow-failure jobs too; explain exceptions rather than hiding them behind a green aggregate.
 5. Read failing logs and annotations. Distinguish deterministic code defects, flaky tests, infrastructure outages, configuration problems, missing secrets, and approval gates. Redact sensitive material before displaying or retaining excerpts.
-6. Fix valid in-scope defects minimally and add regression tests where appropriate. Run focused validation, then commit and push. Restart observation for the new head. A new run triggered by a fix is not a transient retry.
+6. Apply sections 4–5 before editing. Repair only confirmed in-scope blockers, adding regression tests where appropriate. Run focused validation and any requested independent recheck, then commit and push. Restart observation for the new head. A new run triggered by a fix is not a transient retry.
 7. Retry only a diagnosed transient failure, preferring the failed job over a whole pipeline. A code defect needs a fix, not repeated reruns. Repeated flakes should be investigated or reported, not silently declared healthy after one lucky run.
-8. Before declaring readiness, refresh the head, all expected check/reviewer states, discussions, security results, and mergeability. Restart observation if new activity appears. Never rely solely on a watch command's exit status.
+8. Before delivery, refresh the head, base, expected check/reviewer states, discussions, security results and mergeability. Revalidate changed evidence; advice alone never restarts observation. Never rely solely on a watch command's exit status.
 
 If the user challenges the implementation or changes requirements, pause publication and merging. Check for pending auto-merge or queue entry and report any risk of an unattended merge immediately. Change draft, title or queue state only when authorized. Resume after resolving the objection and revalidating.
 
-## 4. Automated Reviews
+## 4. Separate blockers from advice
 
 - Discover CodeRabbit, OpenCode reviews, and other automated reviewers from configuration, workflow definitions, check publishers, review authors, and PR/MR activity. Do not depend on a fixed bot-name allowlist.
-- Read summaries, formal reviews, inline comments, unresolved discussions, and check annotations. Track each actionable finding by stable ID/link, affected commit, disposition, and any fix commit to avoid duplicate replies or repeated fixes.
-- Validate recommendations against the code and requirements. Fix real in-scope issues; explain false positives or tradeoffs with evidence. Escalate consequential product choices and unrelated refactors rather than guessing.
+- Read summaries, formal reviews, inline comments, unresolved discussions and annotations. Verify impact against the current change, requirements and failure scenario. Neither severity labels nor a pile of suggestions prove impact.
+- **Blockers:** failed CI (including optional checks), binding user or repository requirements, relevant security vulnerabilities, and demonstrated critical/high/major defects such as data loss, unauthorized access or a broken core workflow. A passing summary cannot clear these. Diagnose failures or report the exact unmet requirement.
+- **Advice:** even valid medium/low findings and nits, including a passing `MERGE WITH FIXES`. Ignore trivia. Never edit, add cleanup to a blocker fix, push, rerun CI, request re-review, restart a timer or wait because of advice. A formal blocking review or required thread resolution still binds even when its text is minor; report or await the required decision rather than changing code for the suggestion.
 - Consider human feedback too, but never impersonate a reviewer, dismiss an approval requirement, or resolve someone else's disagreement merely to unblock the request.
 - Resolve threads only after genuinely addressing the finding and only when repository conventions permit. Outdated location metadata does not itself mean a finding is fixed.
-- Wait for known reviewers to complete for the latest changes. If the integration requires a manual review trigger, use its documented mechanism only when necessary and safe; do not spam mentions or repeatedly trigger reviews.
-- A reviewer that is configured but has not reported is pending/blocked, not absent. Reuse still-applicable completed reviews only when the integration and repository policy allow it, and disclose that basis.
+- Verify expected automated reviews and explicitly requested independent review for the current change. Missing expected results remain pending or blocked. Trigger a required review manually only when necessary and safe. Reuse applicable reviews only where policy permits; a completed advisory result needs no further review.
 
 ## 5. Security
 
@@ -67,28 +67,37 @@ If the user challenges the implementation or changes requirements, pause publica
 - For suspected credential exposure, never print the secret or include it in a comment. Stop publication if the secret has not been pushed; if already exposed, promptly report only safe metadata and request revocation/rotation. Removing it from the current file does not remediate exposure or authorize history rewriting.
 - Track each security surface as checked, confirmed disabled/not applicable, or not verified. A 403/404, missing license, unavailable API, or absent report is not evidence of zero findings. Report the exact visibility limitation.
 
+## 6. Deliver
+
+Once applicable CI passes, expected automated and requested independent reviews are complete, required security checks are verified and no blocker remains for the requested endpoint, **act immediately**. Accept only verified legitimate skips. If no automation exists, confirm that from configuration and host activity, validate locally and disclose the absence.
+
+- **Without merge authorization:** report **Ready** and stop. If the requested endpoint is human review and only human approval remains, say **Ready for human review**, never merge-ready.
+- **With merge authorization:** verify permissions, exact head, target, approvals, draft status and mergeability. Merge now using the caller's procedure (for `/ship`, section 5) or the repository's allowed method with an expected-head guard (`pull_request_merge` with `expectedHeadSha` in T3). Revalidate on a mismatch. Watch any required queue until the host confirms the merge, commit SHA and time. Queue admission is not completion.
+- **Outstanding gates:** monitor pending automation or required reviews; report **Blocked** when intervention is needed. Never self-approve or override a gate.
+
+Only after Ready or verified merge, and only with issue-filing authorization, optionally search the same repository for duplicates and file a worthwhile, distinct follow-up with evidence and a PR/MR link. Skip trivia and uncertain duplicates. Never delay delivery, start work or wait for the issue.
+
 ## Limits and Persistence
 
-By default, monitoring has no time limit and repairs have no cycle cap. Continue through slow CI, reviews and successive fixes until ready, genuinely blocked, or stopped by the user. Honor explicit user limits.
+No default time or repair-round cap. Honor user limits, retry protections and repository guards. Track blockers by root cause across pushes and resumes, with finding links, evidence, attempts, fix SHAs and results. Changed wording, IDs or reviewers are not progress. If a blocker recurs, reproduce or trace it locally and diagnose why the last repair failed. Require new evidence or a materially different approach before trying again; otherwise report **Blocked** with the next decision needed. Never reset or evade a guard.
 
 | Limit | Default |
 | --- | --- |
 | Transient retries | 2 per logical failing job across reruns |
 | Standalone polling | 60 seconds; back off for rate limits or unchanged long-running work |
-| Standalone quiet period | 2 minutes after expected checks and known reviewers finish |
 | Automatic merge | Off |
 
 One parent owns monitoring per request. Reviewers and delegated children return findings to that parent and never start watchers. Preserve user-specified limits, retry counts and caller's merge/review options across pushes, compaction and resumes.
 
 ### T3 Code
 
-Finish actionable fixes, branch updates and pushes first. When waiting on checks, reviews or a merge queue, checkpoint the latest SHA and outstanding gates, call `watch_pull_request` for the supported PR and end the turn. Watches persist across pushes; follow host instructions for continuing the watch. Never run a second watcher, poll, sleep or schedule a wake-up.
+Finish blocker repairs, branch updates and pushes first. When waiting on checks, reviews or a merge queue, checkpoint the latest SHA and outstanding gates, call `watch_pull_request` for the supported PR and end the turn. Watches persist across pushes; follow host instructions for continuing the watch. Never run a second watcher, poll, sleep or schedule a wake-up.
 
 On each event refresh the head, base, mergeability and relevant gates, then act or return to watching. Do not assume a conflict-free branch is up to date. Use a final fresh check instead of a timed quiet period. Call `unwatch_pull_request` before handback, including a blocking question, user pause or explicit user limit. If the host cannot watch this request and forbids polling, report the limitation and checkpoint.
 
 ### Standalone OpenCode
 
-Use a timeout for each poll and resume monitoring after individual tool timeouts. Respect Retry-After and host rate limits. The quiet period is a final recheck window, not proof that an expected reviewer finished.
+Use a timeout for each poll and resume monitoring after individual tool timeouts. Respect Retry-After and host rate limits. Use a final fresh check instead of a timed quiet period.
 
 Stop early when no progress is being made or when access, unsafe actions, approvals, substantial scope decisions, or conflicts require human input. Summarize independent fixable work before asking.
 
@@ -96,11 +105,10 @@ A skill cannot keep running after its session ends. Never claim background monit
 
 ## Completion Report
 
-Use exactly one outcome: **Ready** or **Blocked**. If the request was closed/merged externally, report **Blocked: monitoring stopped**, including its actual state, rather than claiming to have completed validation.
+Use exactly one outcome: **Ready**, **Merged** or **Blocked**. If the request was closed/merged externally, report **Blocked: monitoring stopped**, including its actual state, rather than claiming to have completed validation.
 
 - Include PR/MR URL, source and target branches, verified head SHA, and last verification time.
 - Summarize commits/fixes, local validation, CI results, automated review dispositions, and security coverage, with evidence links.
 - Report remaining warnings, pre-existing alerts, visibility gaps, missing human approvals, draft status, and merge conflicts explicitly.
-- Ready means all applicable automated gates completed successfully, actionable automated findings were addressed, and accessible security results were evaluated. A known required security/review gate that cannot be verified blocks readiness. An unavailable non-required repository-wide security surface may be disclosed as a limitation, never called clean.
-- Required human review can remain outstanding on work that is Ready for human review; do not describe that as merge-ready. Explain legitimate skipped/non-applicable checks and any accepted optional exceptions.
+- For Ready, specify the endpoint in section 6. For Merged, include verified merge SHA and time. Explain legitimate skips. A required security/review gate that cannot be verified blocks readiness. Disclose unavailable non-required repository-wide security surfaces as limitations, never as clean.
 - For Blocked, include exact unresolved items, attempted fixes/retry counts, and the next action needed. State that no merge was performed and whether any real monitoring remains active.

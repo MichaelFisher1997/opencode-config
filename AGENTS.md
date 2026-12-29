@@ -26,6 +26,14 @@
 - If OpenCode behaves inconsistently after config changes, check `~/.local/share/ai.opencode.desktop/` for stale state before assuming the live config is wrong
 - Keep `snapshots` enabled in `opencode.jsonc` when you want workspace state preserved across restarts
 
+## Review and delivery
+
+- The delivering agent owns Git, PR/MR publication and merging. Respect the requested scope: review-only stays read-only, and independent review and merging each require authorization.
+- Check the current head. Failed CI, binding repository or user gates (including required approvals), relevant security risks and evidence of critical/high/major impact block delivery. Judge impact from the failure scenario, not a label or the number of comments.
+- Even valid medium/low findings, nits and a passing `MERGE WITH FIXES` are advisory. Ignore trivia. Never edit, bundle cleanup with a repair, push, rerun CI, request another review or wait because of advice. Once green, **merge and verify immediately if authorized; otherwise report Ready**. Never bypass a gate.
+- Track blockers by root cause across pushes and resumes. Diagnose recurrences locally; require new evidence or a different approach before another attempt. Respect user limits, retry protections and repository guards.
+- Only after delivery, if authorized, search the same repository for duplicates before optionally filing a worthwhile follow-up issue. Never start or wait on follow-up work automatically.
+
 ## Cross-repository work
 
 - When a request may involve a shared service, upstream package, infrastructure or another project's configuration, load `repo-router` before choosing where to edit. Resolve ownership even when I only describe the capability.

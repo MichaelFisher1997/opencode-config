@@ -56,8 +56,8 @@ My personal OpenCode AI configuration with multi-provider support, MCP servers, 
 | **modernize** | Assess stale work, then update it when requested |
 | **takeover** | Continue an existing implementation while preserving contributor credit |
 | **file-pr** | Open or update a GitHub PR or GitLab MR with problem-first wording and verification |
-| **review-loop** | Request an independent reviewer, verify findings and recheck fixes within a round limit |
-| **baby-sit** | Monitor CI and reviews, repair issues and report readiness |
+| **review-loop** | Request independent review and recheck blocker fixes while making progress |
+| **baby-sit** | Monitor CI and reviews, repair blockers and report readiness or verify an authorized merge |
 | **kernel** | Remote browser automation using the Kernel CLI |
 
 The frontend skill adapts [Anthropic's frontend-design](https://github.com/anthropics/claude-plugins-official/tree/c976f697a0dd0ea98e9836908c6954f490674239/plugins/frontend-design) for OpenCode and T3 ([Apache 2.0](skills/frontend-design/LICENSE.txt)). It loads focused references as needed, from a local layout fix to a full redesign.
@@ -72,6 +72,8 @@ developer`, use `bunx firecrawl-cli@latest developer "<question>"`.
 ### Delivery
 
 `/ship` publishes and monitors until ready. `/ship review` adds independent review before publication. `/ship merge` merges after validation; `/ship merge review` enables both. Only a leading `merge` authorizes merging. For just a PR or MR, ask to **file a PR** or **open an MR**.
+
+Once checks and required reviews pass and there are no security or critical/high/major blockers, the agent merges when authorized or reports **Ready**. Medium/low feedback, nits and a passing `MERGE WITH FIXES` never trigger cleanup or another review. Recurring blockers need a local diagnosis and new evidence or a different approach, not a fixed number of review rounds.
 
 Try “catch me up on this branch”, “modernize this MR”, “take over this thread” or “review loop this change with Sol”. Reviewer selection uses available models, without custom agent files. T3 uses event-driven PR watching; standalone OpenCode uses bounded host checks.
 

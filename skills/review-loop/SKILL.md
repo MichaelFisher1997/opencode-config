@@ -1,11 +1,11 @@
 ---
 name: review-loop
-description: Run an explicitly requested independent review loop on a change, optionally with a named model. Verify findings and recheck fixes within a fixed budget. Also used by /ship review.
+description: Run an explicitly requested independent review, optionally with a named model. Verify blockers and recheck repairs while making progress. Also used by /ship review.
 ---
 
 # Independent review loop
 
-Use one independent reviewer per round. A normal request to review a diff does not start this loop. For review-only requests, report findings without editing. Otherwise the parent may make focused fixes within the authorized scope. No publishing or merging.
+Use one independent reviewer per round. A normal request to review a diff does not start this loop. For review-only requests, report findings without editing or initiating follow-up work. Otherwise the parent may repair blockers within the authorized scope. Return control to the caller for all Git, publication and merge actions.
 
 ## Freeze the review scope
 
@@ -21,13 +21,13 @@ Record the goal, exclusions, checkout, base SHA, current head, pending changes (
 
 Supply the recorded scope and evidence directly; the child may have no history. Include this instruction:
 
-> Review only. Do not edit, commit, push, post, watch, delegate or run mutating commands. Inspect the scoped diff, surrounding callers and relevant new files. Check the requested behavior, regressions and needless complexity. For each finding give a stable ID, severity, file:line, a concrete failure scenario and the smallest fix. Request a test only for a realistic regression existing checks miss. Return APPROVE or CHANGES and identify any gaps.
+> Review only. Do not edit, commit, push, post, watch, delegate or run mutating commands. Inspect the scoped diff, surrounding callers and relevant new files. Return APPROVE for clean or advisory-only changes, including valid medium/low findings. Ignore nits. Reserve CHANGES for a demonstrated critical/high/major failure, relevant security vulnerability or violated binding requirement. Give each blocker a stable ID, file:line, concrete failure scenario, impact and smallest fix. Separate worthwhile advice from blockers. Identify any gaps in coverage.
 
 ## Resolve and recheck
 
-1. Classify findings: **blocker** (goal fails or serious risk), **should** (credible in-scope regression), **nit** (optional). Verify each against code or a reproduction. Keep a short ledger of IDs, disposition, evidence and changed paths. Reject unsupported claims with reasons.
-2. Fix confirmed problems minimally when authorized. Rerun affected checks and demonstrate the corrected behavior. Don't expand scope to satisfy preferences. Use `question` for unresolved product decisions.
-3. Recheck fixes and affected callers with a fresh reviewer and the ledger. Invalidate approval if behavior, scope or relevant base changes. Stop for no progress, unavailable review or an unresolved blocker that needs input.
-4. Default to **three rounds total**, up to **five total** only for security, permissions, authentication or data-loss risks. Count attempts across resumes and pushes. Honor a smaller user limit. Do not run extra rounds for nits.
+1. Verify impact against requirements, code or a reproduction. A broken core workflow, data loss or unauthorized access can block regardless of the label. A valid minor edge case or polish request does not. Record evidence for disputed severity.
+2. **End the loop on a complete current review with no verified blockers.** Report **Approved** for explicit approval. For a passing `MERGE WITH FIXES` or a local CHANGES verdict with only advice, report **Reviewed — advisory only** with the actual verdict. This satisfies a request for independent review, never a requirement for explicit approval. Advice never warrants edits, bundled cleanup, pushes, reruns, re-review or waiting. A missing, incomplete or stale review cannot count.
+3. For blockers, track root cause, evidence, affected paths, attempts and outcomes across reviewers, pushes and resumes. When authorized, repair only the blocker, demonstrate the correction locally and recheck the affected behavior and callers with a fresh reviewer and the ledger. Revalidate if scope, behavior or relevant base changes.
+4. No default round cap. New wording or IDs for the same failure are not progress. If it recurs, reproduce or trace it locally and explain why the prior fix missed it. Require new evidence or a materially different approach before another attempt. Stop and report the blocker if neither exists, review is unavailable, a user limit or repository guard is reached, or a decision is needed. Respect retry limits; never reset counters by changing reviewers.
 
-Report **Approved**, **Changes needed**, **Blocked** or **Budget exhausted**, with reviewer, rounds, reviewed revision/diff, fixes, checks and open items. Approval requires an explicit approving verdict covering the current change and no unresolved material findings. Return control to the caller.
+Report the outcome, reviewer, actual verdict, revision/diff, rounds, repairs, checks and outstanding requirements. Use **Changes needed** for confirmed defects left for the caller and **Blocked** for an unmet gate or inability to continue. Local review never replaces host approvals or clears CI, security or repository gates.
